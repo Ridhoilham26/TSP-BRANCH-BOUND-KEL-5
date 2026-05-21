@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - RouteWifi.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        :root{--sidebar-w:200px;--primary:#17a2b8;--primary-dark:#138496;--bg:#f4f6f9;--white:#fff;--border:#e8ecf0;--text:#1a202c;--muted:#718096;--sm:#a0aec0}
+        body{font-family:'Inter',sans-serif;background:var(--bg);display:flex;height:100vh;overflow:hidden;color:var(--text)}
+
+        /* SIDEBAR */
+        .sidebar{width:var(--sidebar-w);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;flex-shrink:0}
+        .s-logo{padding:20px 18px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border)}
+        .logo-ico{width:34px;height:34px;background:var(--primary);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+        .logo-t{font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.5px}
+        .logo-s{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+        .s-nav{flex:1;padding:14px 10px}
+        .ni{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;margin-bottom:3px;transition:all .2s}
+        .ni i{width:16px;text-align:center;font-size:13px}
+        .ni:hover{background:#f0f4f8;color:var(--text)}
+        .ni.active{background:var(--primary);color:#fff}
+        .s-foot{padding:14px 10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+        .av{width:34px;height:34px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+        .fi{flex:1;overflow:hidden}
+        .fn{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .fr{font-size:10px;color:var(--muted)}
+        .lo{color:var(--muted);font-size:14px;cursor:pointer;transition:color .2s;text-decoration:none}
+        .lo:hover{color:#e53e3e}
+
+        /* MAIN */
+        .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+        .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+        .bc{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+        .bc a{color:var(--muted);text-decoration:none}
+        .bc a:hover{color:var(--primary)}
+        .bc .cur{color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+        .tb-r{display:flex;align-items:center;gap:8px}
+        .srch{display:flex;align-items:center;gap:6px;background:#f4f6f9;border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--muted)}
+        .tb-av{width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+
+        /* CONTENT */
+        .content{flex:1;overflow-y:auto;padding:20px 24px}
+
+        .pg-title{font-size:22px;font-weight:800;margin-bottom:16px}
+
+        /* Hero banner */
+        .hero{background:linear-gradient(135deg,#17a2b8 0%,#0a7a8a 100%);border-radius:14px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;position:relative;overflow:hidden}
+        .hero::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;border:50px solid rgba(255,255,255,.06);top:-100px;right:-60px}
+        .hero-label{font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.75);text-transform:uppercase;margin-bottom:6px}
+        .hero-title{font-size:24px;font-weight:800;color:#fff;margin-bottom:10px;line-height:1.2}
+        .hero-desc{font-size:13px;color:rgba(255,255,255,.8);max-width:380px}
+        .hero-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;position:relative;z-index:1}
+        .hbtn{padding:10px 20px;border-radius:9px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;border:none;white-space:nowrap}
+        .hbtn.outline{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+        .hbtn.outline:hover{background:rgba(255,255,255,.25)}
+        .hbtn.solid{background:#fff;color:var(--primary)}
+        .hbtn.solid:hover{background:#f0fdff}
+
+        /* Stats row */
+        .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+        .sc{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+        .sc-top{display:flex;align-items:center;justify-content:space-between}
+        .sc-ico{font-size:18px;color:var(--primary)}
+        .sc-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+        .badge-green{background:#f0fff4;color:#276749}
+        .badge-red{background:#fff5f5;color:#c53030}
+        .badge-blue{background:#ebf8ff;color:#2b6cb0}
+        .badge-gray{background:#f7fafc;color:var(--muted)}
+        .sc-val{font-size:24px;font-weight:800;color:var(--text)}
+        .sc-lbl{font-size:12px;color:var(--muted)}
+
+        /* Bottom grid */
+        .bottom-grid{display:grid;grid-template-columns:1fr 280px;gap:14px}
+
+        /* Route preview */
+        .rcard{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+        .rc-head{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+        .rc-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+        .rc-title{font-size:15px;font-weight:700;margin-top:2px}
+        .rc-link{font-size:12px;color:var(--primary);text-decoration:none;font-weight:600}
+        .rc-link:hover{text-decoration:underline}
+        .rc-body{flex:1;padding:0;display:flex;flex-direction:column;background:#f9fbfc;overflow-y:auto}
+
+        .rl-item{display:flex;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border);background:#fff}
+        .rl-item:last-child{border-bottom:none}
+        .rl-num{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-right:12px}
+        .rl-info{flex:1;overflow:hidden}
+        .rl-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+        .rl-addr{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .rl-st{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+        .rl-st.selesai{background:#f0fff4;color:#276749}
+        .rl-st.sedang{background:#fffbeb;color:#92400e}
+        .rl-st.belum{background:#f7fafc;color:var(--muted);border:1px solid var(--border)}
+
+        /* Activity */
+        .ac{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px}
+        .ac-title{font-size:14px;font-weight:700;margin-bottom:14px}
+        .act-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+        .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:3px}
+        .dot-blue{background:#17a2b8}
+        .dot-gray{background:#cbd5e0}
+        .dot-green{background:#48bb78}
+        .dot-orange{background:#ed8936}
+        .act-name{font-size:13px;font-weight:600;color:var(--text)}
+        .act-time{font-size:11px;color:var(--muted);margin-top:1px}
+
+        /* EMPTY */
+        .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+        .empty-state i{font-size:32px;display:block;margin-bottom:10px;opacity:.3}
+        .empty-state p{font-size:13px}
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="s-logo">
+        <div class="logo-ico"><i class="fas fa-wifi"></i></div>
+        <div>
+            <div class="logo-t">RouteWifi.</div>
+            <div class="logo-s">TSP Optimizer</div>
+        </div>
+    </div>
+    <nav class="s-nav">
+        <a href="/dashboard" class="ni active"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/input_lokasi" class="ni"><i class="fas fa-map-marker-alt"></i> Input Lokasi</a>
+        <a href="/visualisasi_rute" class="ni"><i class="fas fa-route"></i> Visualisasi Rute</a>
+        <a href="/rekap_tugas" class="ni"><i class="fas fa-clipboard-list"></i> Rekap Tugas</a>
+    </nav>
+    <div class="s-foot">
+        <div class="av" id="avText">AP</div>
+        <div class="fi">
+            <div class="fn" id="namaUser">{{ nama }}</div>
+            <div class="fr">Teknisi Lapangan</div>
+        </div>
+        <a href="/logout" class="lo" title="Logout"><i class="fas fa-arrow-right-from-bracket"></i></a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="bc">
+            <a href="/dashboard">HOME</a>
+            <span>›</span>
+            <span class="cur">Dashboard</span>
+        </div>
+        <div class="tb-r">
+            <div class="srch"><i class="fas fa-search"></i> Cari pelanggan...</div>
+            <div class="tb-av" id="tbAv">AP</div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <div class="pg-title">Dashboard</div>
+
+        <!-- Hero -->
+        <div class="hero">
+            <div>
+                <div class="hero-label">Selamat Datang, <span id="heroNama">{{ nama }}</span></div>
+                <div class="hero-title">
+                    {% if stats.prog_total > 0 %}
+                    Progress Rute: {{ stats.prog_pct }}% Selesai.
+                    {% else %}
+                    Siap tangani pelanggan hari ini.
+                    {% endif %}
+                </div>
+                <div class="hero-desc">Mulai sesi baru untuk menghitung rute optimal pelanggan Anda, atau lanjutkan rute terakhir.</div>
+            </div>
+            <div class="hero-btns">
+                <button class="hbtn solid" onclick="window.location.href='/input_lokasi'"><i class="fas fa-plus"></i> Mulai Sesi Baru</button>
+                <button class="hbtn outline" onclick="window.location.href='/visualisasi_rute'"><i class="fas fa-bolt"></i> Rute Terakhir</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="sc">
+                <div class="sc-top">
+                    <i class="fas fa-list-check sc-ico"></i>
+                    <span class="sc-badge badge-green">{{ stats.prog_selesai }} Selesai</span>
+                </div>
+                <div class="sc-val">{{ stats.prog_total }}</div>
+                <div class="sc-lbl">Tugas Dalam Rute</div>
+            </div>
+            <div class="sc">
+                <div class="sc-top">
+                    <i class="fas fa-route sc-ico"></i>
+                    {% if stats.total_jarak > 0 %}
+                    <span class="sc-badge badge-blue">Optimal</span>
+                    {% else %}
+                    <span class="sc-badge badge-gray">—</span>
+                    {% endif %}
+                </div>
+                <div class="sc-val">{{ stats.total_jarak }} km</div>
+                <div class="sc-lbl">Total Jarak Optimal</div>
+            </div>
+            <div class="sc">
+                <div class="sc-top">
+                    <i class="fas fa-users sc-ico"></i>
+                    <span class="sc-badge badge-blue">Total DB</span>
+                </div>
+                <div class="sc-val">{{ stats.total_pelanggan }}</div>
+                <div class="sc-lbl">Pelanggan Terdaftar</div>
+            </div>
+            <div class="sc">
+                <div class="sc-top">
+                    <i class="fas fa-bolt sc-ico"></i>
+                    <span class="sc-badge badge-gray">B&B</span>
+                </div>
+                <div class="sc-val">{{ stats.nodes_explored }}</div>
+                <div class="sc-lbl">Node Dieksplorasi</div>
+            </div>
+        </div>
+
+        <!-- Bottom grid -->
+        <div class="bottom-grid">
+            <!-- Route preview -->
+            <div class="rcard">
+                <div class="rc-head">
+                    <div>
+                        <div class="rc-label">Preview Rute</div>
+                        <div class="rc-title">
+                            {% if stats.prog_total > 0 %}
+                            Rute Terakhir — {{ stats.prog_total }} Pelanggan
+                            {% else %}
+                            Belum Ada Rute
+                            {% endif %}
+                        </div>
+                    </div>
+                    <a class="rc-link" href="/rekap_tugas">Lihat semua tugas →</a>
+                </div>
+                <div class="rc-body">
+                    {% if rute_preview %}
+                        {% for n in rute_preview %}
+                        <div class="rl-item">
+                            <div class="rl-num">{{ loop.index }}</div>
+                            <div class="rl-info">
+                                <div class="rl-name">{{ n.nama }}</div>
+                                <div class="rl-addr">{{ n.alamat or 'Tidak ada alamat' }}</div>
+                            </div>
+                            <div class="rl-st {{ n.status }}">
+                                {% if n.status == 'selesai' %}Selesai
+                                {% elif n.status == 'sedang' %}Sedang
+                                {% else %}Belum{% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% if stats.prog_total > 5 %}
+                        <div style="padding:12px;text-align:center;font-size:12px;color:var(--muted)">+ {{ stats.prog_total - 5 }} pelanggan lainnya</div>
+                        {% endif %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-route"></i>
+                            <p>Rute belum dihitung.<br><a href="/visualisasi_rute" style="color:var(--primary)">Klik di sini</a> untuk mulai.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Activity -->
+            <div class="ac">
+                <div class="ac-title">Aktivitas Terkini</div>
+                {% if aktivitas %}
+                    {% for a in aktivitas %}
+                    <div class="act-item">
+                        <div class="dot {{ a.ikon }}"></div>
+                        <div>
+                            <div class="act-name">{{ a.teks }}</div>
+                            <div class="act-time">
+                                {% if a.waktu %}
+                                    {{ a.waktu.strftime('%d %b %H:%M') }}
+                                {% else %}
+                                    Baru saja
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state" style="padding:20px 0">
+                        <i class="fas fa-history" style="font-size:24px"></i>
+                        <p style="font-size:12px">Belum ada aktivitas</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var nama = document.getElementById('namaUser').textContent.trim();
+    if(nama){
+        var parts=nama.split(' ');
+        var ini=parts.map(function(p){return p[0];}).join('').substring(0,2).toUpperCase();
+        document.getElementById('avText').textContent=ini;
+        document.getElementById('tbAv').textContent=ini;
+    }
+</script>
+</body>
+</html>

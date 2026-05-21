@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Lokasi - RouteWifi.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        :root{--sidebar-w:200px;--primary:#17a2b8;--primary-dark:#138496;--bg:#f4f6f9;--white:#fff;--border:#e8ecf0;--text:#1a202c;--muted:#718096;--danger:#e53e3e}
+        body{font-family:'Inter',sans-serif;background:var(--bg);display:flex;height:100vh;overflow:hidden;color:var(--text)}
+
+        /* SIDEBAR */
+        .sidebar{width:var(--sidebar-w);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;flex-shrink:0}
+        .s-logo{padding:20px 18px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border)}
+        .logo-ico{width:34px;height:34px;background:var(--primary);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+        .logo-t{font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.5px}
+        .logo-s{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+        .s-nav{flex:1;padding:14px 10px}
+        .ni{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;margin-bottom:3px;transition:all .2s}
+        .ni i{width:16px;text-align:center;font-size:13px}
+        .ni:hover{background:#f0f4f8;color:var(--text)}
+        .ni.active{background:var(--primary);color:#fff}
+        .s-foot{padding:14px 10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+        .av{width:34px;height:34px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+        .fi{flex:1;overflow:hidden}
+        .fn{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .fr{font-size:10px;color:var(--muted)}
+        .lo{color:var(--muted);font-size:14px;cursor:pointer;transition:color .2s;text-decoration:none}
+        .lo:hover{color:var(--danger)}
+
+        /* MAIN */
+        .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+        .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+        .bc{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+        .bc a{color:var(--muted);text-decoration:none}
+        .bc a:hover{color:var(--primary)}
+        .bc .cur{color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+        .tb-r{display:flex;align-items:center;gap:8px}
+        .srch{display:flex;align-items:center;gap:6px;background:#f4f6f9;border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--muted)}
+        .tb-av{width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+
+        /* CONTENT */
+        .content{flex:1;display:flex;gap:16px;padding:16px 24px 20px;overflow:hidden}
+
+        /* MAP CARD */
+        .map-card{flex:1;background:var(--white);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+        .mc-head{padding:14px 18px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+        .mc-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+        .mc-title{font-size:15px;font-weight:600;color:var(--text);margin-top:2px}
+        .point-badge{background:#ebf8ff;color:var(--primary);font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
+        #map{flex:1}
+        .map-tip{padding:8px 18px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)}
+
+        /* RIGHT PANEL */
+        .right-panel{width:270px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+
+        /* FLASH */
+        .flash-box{padding:9px 12px;border-radius:8px;font-size:12px;font-weight:500}
+        .flash-box.success{background:#f0fff4;color:#276749;border:1px solid #9ae6b4}
+        .flash-box.danger{background:#fff5f5;color:#c53030;border:1px solid #feb2b2}
+
+        /* PANEL CARD */
+        .pcard{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px}
+        .pc-title{font-size:15px;font-weight:700;margin-bottom:3px}
+        .pc-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+        .flbl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+        .finput{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit;color:var(--text);background:var(--white);transition:border-color .2s;margin-bottom:12px}
+        .finput:focus{outline:none;border-color:var(--primary)}
+        .coord-row{display:flex;gap:8px}
+        .coord-row .fw{flex:1}
+        .btn-add{width:100%;padding:11px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,transform .1s;margin-top:2px;font-family:inherit}
+        .btn-add:hover{background:var(--primary-dark)}
+        .btn-add:active{transform:scale(.98)}
+
+        /* DAFTAR */
+        .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+        .dt{font-size:14px;font-weight:700}
+        .dc{font-size:13px;font-weight:600;color:var(--muted)}
+        .btn-reset{font-size:12px;font-weight:600;color:var(--danger);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit}
+        .btn-reset:hover{opacity:.75}
+        .loc-list{display:flex;flex-direction:column;gap:8px}
+        .loc-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#f9fbfc;border:1px solid var(--border)}
+        .loc-num{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .loc-info{flex:1;overflow:hidden}
+        .loc-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .loc-coord{font-size:11px;color:var(--muted)}
+        .loc-del form{margin:0}
+        .loc-del button{background:none;border:none;color:#cbd5e0;font-size:13px;cursor:pointer;padding:0;transition:color .2s}
+        .loc-del button:hover{color:var(--danger)}
+        .empty-msg{font-size:13px;color:var(--muted);text-align:center;padding:20px 0}
+
+        .page-title{padding:18px 24px 0;font-size:20px;font-weight:700}
+    </style>
+</head>
+<body>
+
+<!-- Kirim data koordinat kantor & pelanggan ke JS -->
+<script>
+    var KOORDINAT_KANTOR = "{{ koordinat_kantor }}";
+    var PELANGGAN_DB = {{ pelanggan_list | tojson }};
+</script>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="s-logo">
+        <div class="logo-ico"><i class="fas fa-wifi"></i></div>
+        <div>
+            <div class="logo-t">RouteWifi.</div>
+            <div class="logo-s">TSP Optimizer</div>
+        </div>
+    </div>
+    <nav class="s-nav">
+        <a href="/dashboard" class="ni"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/input_lokasi" class="ni active"><i class="fas fa-map-marker-alt"></i> Input Lokasi</a>
+        <a href="/visualisasi_rute" class="ni"><i class="fas fa-route"></i> Visualisasi Rute</a>
+        <a href="/rekap_tugas" class="ni"><i class="fas fa-clipboard-list"></i> Rekap Tugas</a>
+    </nav>
+    <div class="s-foot">
+        <div class="av" id="avText">AP</div>
+        <div class="fi">
+            <div class="fn" id="namaUser">{{ nama }}</div>
+            <div class="fr">Teknisi Lapangan</div>
+        </div>
+        <a href="/logout" class="lo" title="Logout"><i class="fas fa-arrow-right-from-bracket"></i></a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="topbar">
+        <div class="bc">
+            <a href="/dashboard">HOME</a>
+            <span>›</span>
+            <span class="cur">Input Lokasi</span>
+        </div>
+        <div class="tb-r">
+            <div class="srch"><i class="fas fa-search"></i> Cari pelanggan...</div>
+            <div class="tb-av" id="tbAv">AP</div>
+        </div>
+    </div>
+
+    <div class="page-title">Input Lokasi Pelanggan</div>
+
+    <div class="content">
+
+        <!-- MAP -->
+        <div class="map-card">
+            <div class="mc-head">
+                <div>
+                    <div class="mc-lbl">Pilih Lokasi</div>
+                    <div class="mc-title">Klik pada peta untuk menambahkan titik</div>
+                </div>
+                <div class="point-badge" id="pointBadge">{{ pelanggan_list|length }} titik ditambahkan</div>
+            </div>
+            <div id="map"></div>
+            <div class="map-tip">
+                <i class="fas fa-lightbulb" style="color:var(--primary);margin-right:4px;"></i>
+                Tip: klik peta untuk mengisi koordinat otomatis. Maksimum 20 titik per kalkulasi (Branch &amp; Bound).
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash-box {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Input Manual -->
+            <div class="pcard">
+                <div class="pc-title">Input Manual</div>
+                <div class="pc-sub">Masukkan data pelanggan secara manual.</div>
+
+                <form action="/tambah_pelanggan" method="POST" id="formTambah">
+                    <div class="flbl">Nama Pelanggan</div>
+                    <input class="finput" type="text" name="nama_pelanggan" id="namaPelanggan" placeholder="Ahmad Fauzi" required>
+
+                    <div class="flbl">Alamat</div>
+                    <input class="finput" type="text" name="alamat" id="alamatPelanggan" placeholder="Jl. Braga No. 15, Bandung">
+
+                    <div class="coord-row">
+                        <div class="fw">
+                            <div class="flbl">Latitude</div>
+                            <input class="finput" type="text" name="latitude" id="latInput" placeholder="-6.9215" required>
+                        </div>
+                        <div class="fw">
+                            <div class="flbl">Longitude</div>
+                            <input class="finput" type="text" name="longitude" id="lngInput" placeholder="107.6089" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-add"><i class="fas fa-plus"></i> Tambah Lokasi</button>
+                </form>
+            </div>
+
+            <!-- Daftar Lokasi dari DB -->
+            <div class="pcard" style="flex:1;">
+                <div class="dh">
+                    <div>
+                        <span class="dt">Daftar Lokasi</span>
+                        <span class="dc" id="daftarCount">({{ pelanggan_list|length }})</span>
+                    </div>
+                    <form action="/reset_pelanggan" method="POST" onsubmit="return confirm('Hapus semua lokasi?')">
+                        <button type="submit" class="btn-reset"><i class="fas fa-trash"></i> RESET</button>
+                    </form>
+                </div>
+
+                <div class="loc-list" id="locList">
+                    {% if pelanggan_list %}
+                        {% for p in pelanggan_list %}
+                        <div class="loc-item">
+                            <div class="loc-num">{{ loop.index }}</div>
+                            <div class="loc-info">
+                                <div class="loc-name">{{ p.nama_pelanggan }}</div>
+                                <div class="loc-coord">{{ p.koordinat_pelanggan }}</div>
+                            </div>
+                            <div class="loc-del">
+                                <form action="/hapus_pelanggan/{{ p.id_pelanggan }}" method="POST"
+                                      onsubmit="return confirm('Hapus {{ p.nama_pelanggan }}?')">
+                                    <button type="submit" title="Hapus"><i class="fas fa-times"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-msg">Belum ada lokasi ditambahkan</div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div><!-- end right panel -->
+    </div><!-- end content -->
+</div><!-- end main -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // ── Parse koordinat kantor dari DB (format "lat,lng" atau "lat, lng") ──
+    var depotLat = -6.9215, depotLng = 107.6089;
+    if (KOORDINAT_KANTOR) {
+        var parts = KOORDINAT_KANTOR.split(',');
+        if (parts.length >= 2) {
+            var pLat = parseFloat(parts[0].trim());
+            var pLng = parseFloat(parts[1].trim());
+            if (!isNaN(pLat) && !isNaN(pLng)) { depotLat = pLat; depotLng = pLng; }
+        }
+    }
+
+    // ── Init map ──
+    var map = L.map('map').setView([depotLat, depotLng], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© Leaflet | OpenStreetMap'
+    }).addTo(map);
+
+    // ── Ikon depot (S) merah ──
+    var depotIcon = L.divIcon({
+        className: '',
+        html: '<div style="width:32px;height:32px;background:#e53e3e;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,.3)"><div style="transform:rotate(45deg);color:white;font-size:12px;font-weight:700;text-align:center;line-height:26px;">S</div></div>',
+        iconSize:[32,32], iconAnchor:[16,32]
+    });
+    L.marker([depotLat, depotLng], {icon: depotIcon}).addTo(map)
+      .bindPopup('<b>Kantor / Depot</b><br>' + depotLat.toFixed(4) + ', ' + depotLng.toFixed(4));
+
+    // ── Render pelanggan dari DB ke peta ──
+    function makeIcon(n) {
+        return L.divIcon({
+            className: '',
+            html: '<div style="width:28px;height:28px;background:#17a2b8;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;">' + n + '</div>',
+            iconSize:[28,28], iconAnchor:[14,14]
+        });
+    }
+
+    PELANGGAN_DB.forEach(function(p, idx) {
+        var coords = p.koordinat_pelanggan.split(',');
+        if (coords.length >= 2) {
+            var lat = parseFloat(coords[0].trim());
+            var lng = parseFloat(coords[1].trim());
+            if (!isNaN(lat) && !isNaN(lng)) {
+                L.marker([lat, lng], {icon: makeIcon(idx+1)}).addTo(map)
+                 .bindPopup('<b>' + p.nama_pelanggan + '</b><br>' + (p.alamat_pelanggan || ''));
+            }
+        }
+    });
+
+    // ── Klik peta → isi form koordinat ──
+    var tempMarker = null;
+    map.on('click', function(e) {
+        var lat = e.latlng.lat.toFixed(6);
+        var lng = e.latlng.lng.toFixed(6);
+        document.getElementById('latInput').value = lat;
+        document.getElementById('lngInput').value = lng;
+
+        if (tempMarker) map.removeLayer(tempMarker);
+        tempMarker = L.circleMarker([lat, lng], {
+            radius:6, color:'#17a2b8', fillColor:'#17a2b8', fillOpacity:.4, weight:2
+        }).addTo(map).bindPopup('Titik dipilih<br>' + lat + ', ' + lng).openPopup();
+    });
+
+    // ── Avatar initials ──
+    var nama = document.getElementById('namaUser').textContent.trim();
+    if (nama) {
+        var ini = nama.split(' ').map(function(p){return p[0];}).join('').substring(0,2).toUpperCase();
+        document.getElementById('avText').textContent = ini;
+        document.getElementById('tbAv').textContent  = ini;
+    }
+</script>
+</body>
+</html>

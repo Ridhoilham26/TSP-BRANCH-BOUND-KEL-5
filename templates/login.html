@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - RouteWifi.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:#eef2f7;display:flex;align-items:center;justify-content:center;min-height:100vh}
+        .card{display:flex;width:820px;min-height:480px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.13)}
+        .left{width:340px;flex-shrink:0;background:linear-gradient(145deg,#17a2b8 0%,#0d7a8a 60%,#0a6070 100%);padding:40px 36px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+        .left::before{content:'';position:absolute;width:280px;height:280px;border-radius:50%;border:40px solid rgba(255,255,255,.07);top:-80px;right:-80px}
+        .left::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;border:30px solid rgba(255,255,255,.05);bottom:-60px;left:-60px}
+        .wifi-box{width:42px;height:42px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;margin-bottom:22px}
+        .tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600;margin-bottom:28px;width:fit-content}
+        .headline{font-size:27px;font-weight:800;color:#fff;line-height:1.25;margin-bottom:16px;position:relative;z-index:1}
+        .headline .acc{color:#7ee8f5}
+        .desc{font-size:13px;color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:auto;position:relative;z-index:1}
+        .stats{display:flex;gap:10px;margin-top:32px;position:relative;z-index:1}
+        .sbox{flex:1;background:rgba(255,255,255,.15);border-radius:10px;padding:12px 8px;text-align:center}
+        .sval{font-size:18px;font-weight:800;color:#fff;display:block}
+        .slbl{font-size:9px;font-weight:600;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;display:block}
+        .right{flex:1;padding:48px 44px;display:flex;flex-direction:column;justify-content:center}
+        .ftag{font-size:11px;font-weight:700;letter-spacing:1px;color:#17a2b8;text-transform:uppercase;margin-bottom:8px}
+        .ftitle{font-size:26px;font-weight:800;color:#1a202c;margin-bottom:6px}
+        .fsub{font-size:13px;color:#718096;margin-bottom:28px}
+        .flash{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px}
+        .flash.danger{background:#fff5f5;color:#c53030;border:1px solid #feb2b2}
+        .flash.success{background:#f0fff4;color:#276749;border:1px solid #9ae6b4}
+        .flbl{font-size:13px;font-weight:500;color:#4a5568;margin-bottom:6px;display:block}
+        .iwrap{position:relative;margin-bottom:18px}
+        .iico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#a0aec0;font-size:14px}
+        .finput{width:100%;padding:11px 40px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;color:#1a202c;transition:border-color .2s;background:#fff}
+        .finput:focus{outline:none;border-color:#17a2b8}
+        .tpw{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#a0aec0;cursor:pointer;font-size:14px}
+        .opts{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+        .rlbl{display:flex;align-items:center;gap:7px;font-size:13px;color:#4a5568;cursor:pointer}
+        .rlbl input{accent-color:#17a2b8;width:14px;height:14px}
+        .flnk{font-size:13px;color:#17a2b8;text-decoration:none;font-weight:600}
+        .flnk:hover{text-decoration:underline}
+        .btn{width:100%;padding:13px;background:#17a2b8;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,transform .1s;margin-bottom:22px}
+        .btn:hover{background:#138496}
+        .btn:active{transform:scale(.98)}
+        .rline{text-align:center;font-size:13px;color:#718096}
+        .rline a{color:#17a2b8;font-weight:700;text-decoration:none}
+        .rline a:hover{text-decoration:underline}
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="left">
+        <div class="wifi-box"><i class="fas fa-wifi"></i></div>
+        <div class="tag"><i class="fas fa-location-dot"></i> Traveling Salesman Problem • Branch &amp; Bound</div>
+        <div class="headline">Optimasi Rute<br>Penanganan<br>Gangguan<br><span class="acc">WiFi Pelanggan.</span></div>
+        <p class="desc">Temukan rute tercepat untuk menangani seluruh gangguan pelanggan — hemat waktu, hemat bahan bakar, tingkatkan SLA.</p>
+        <div class="stats">
+            <div class="sbox"><span class="sval">32%</span><span class="slbl">Rata-rata penghematan</span></div>
+            <div class="sbox"><span class="sval">≤ 20</span><span class="slbl">Titik per kalkulasi</span></div>
+            <div class="sbox"><span class="sval">&lt; 5s</span><span class="slbl">Waktu kalkulasi</span></div>
+        </div>
+    </div>
+    <div class="right">
+        <div class="ftag">Masuk ke Akun Anda</div>
+        <div class="ftitle">Selamat datang kembali</div>
+        <div class="fsub">Gunakan kredensial teknisi untuk melanjutkan.</div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}{% endif %}{% endwith %}
+        <form action="/login" method="POST">
+            <label class="flbl" for="email">Username / Email</label>
+            <div class="iwrap">
+                <i class="fas fa-user iico"></i>
+                <input class="finput" type="email" id="email" name="email" placeholder="andi@wifipro.id" required>
+            </div>
+            <label class="flbl" for="password">Password</label>
+            <div class="iwrap">
+                <i class="fas fa-lock iico"></i>
+                <input class="finput" type="password" id="password" name="password" placeholder="••••••••••" required>
+                <i class="fas fa-eye tpw" id="tpw"></i>
+            </div>
+            <div class="opts">
+                <label class="rlbl"><input type="checkbox" name="remember"> Ingat saya</label>
+                <a class="flnk" href="#">Lupa password?</a>
+            </div>
+            <button class="btn" type="submit"><i class="fas fa-right-to-bracket"></i> Masuk</button>
+        </form>
+        <div class="rline">Belum punya akun? <a href="/register">Registrasi</a></div>
+    </div>
+</div>
+<script>
+    document.getElementById('tpw').addEventListener('click', function(){
+        var pw = document.getElementById('password');
+        if(pw.type==='password'){pw.type='text';this.classList.replace('fa-eye','fa-eye-slash');}
+        else{pw.type='password';this.classList.replace('fa-eye-slash','fa-eye');}
+    });
+</script>
+</body>
+</html>

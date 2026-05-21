@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrasi - RouteWifi</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --sidebar-bg: #1a202c; /* Biru gelap sidebar SKPL */
+            --primary-blue: #3182ce; /* Biru tombol SKPL */
+            --bg-light: #f7fafc;
+            --text-dark: #2d3748;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid #0f7492;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--sidebar-bg);
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background: #edf2f7;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        #map {
+            height: 200px;
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: #0f7492;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: #2b6cb0;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .footer a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            color: #538997;
+        }
+        .footer a:hover {color:#6eb3c5 ;}
+
+        #koordinat {
+            background: #e2e8f0;
+            cursor: not-allowed;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>RouteWifi.</h1>
+        <p>Registrasi Akun Teknisi Baru</p>
+    </div>
+
+    <form method="POST">
+        <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" name="nama" placeholder="Contoh: Andi Pratama" required>
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="email@perusahaan.com" required>
+        </div>
+
+        <div class="form-group">
+            <label>Kata Sandi</label>
+            <input type="password" name="password" placeholder="Min. 8 karakter" required>
+        </div>
+
+        <div class="form-group">
+            <label>Lokasi Kantor (Pilih di Peta)</label>
+            <div id="map"></div>
+            <input type="text" id="koordinat" name="koordinat" placeholder="Lat, Lng" readonly required>
+        </div>
+
+        <button type="submit" class="btn-submit">Daftar Akun</button>
+    </form>
+
+    <div class="footer">
+        Sudah memiliki akun? <a href="/">Masuk Sekarang</a>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    var map = L.map('map').setView([-7.6298, 111.5239], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    var marker;
+    map.on('click', function(e) {
+        var lat = e.latlng.lat.toFixed(6);
+        var lng = e.latlng.lng.toFixed(6);
+
+        if (marker) { map.removeLayer(marker); }
+        marker = L.marker([lat, lng]).addTo(map);
+        
+        document.getElementById('koordinat').value = lat + ", " + lng;
+    });
+</script>
+
+</body>
+</html>

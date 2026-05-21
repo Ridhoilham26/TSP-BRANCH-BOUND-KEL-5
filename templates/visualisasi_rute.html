@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visualisasi Rute - RouteWifi.</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--sw:200px;--pri:#17a2b8;--prd:#138496;--bg:#f4f6f9;--wh:#fff;--bd:#e8ecf0;--tx:#1a202c;--mu:#718096;--gr:#48bb78;--org:#ed8936}
+body{font-family:'Inter',sans-serif;background:var(--bg);display:flex;height:100vh;overflow:hidden;color:var(--tx)}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);background:var(--wh);border-right:1px solid var(--bd);display:flex;flex-direction:column;height:100vh;flex-shrink:0}
+.s-logo{padding:20px 18px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--bd)}
+.logo-ico{width:34px;height:34px;background:var(--pri);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.logo-t{font-size:15px;font-weight:800;letter-spacing:-.5px}
+.logo-s{font-size:9px;font-weight:600;color:var(--mu);letter-spacing:1px;text-transform:uppercase}
+.s-nav{flex:1;padding:14px 10px}
+.ni{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:8px;color:var(--mu);text-decoration:none;font-size:13px;font-weight:500;margin-bottom:3px;transition:all .2s}
+.ni i{width:16px;text-align:center;font-size:13px}
+.ni:hover{background:#f0f4f8;color:var(--tx)}
+.ni.active{background:var(--pri);color:#fff}
+.s-foot{padding:14px 10px;border-top:1px solid var(--bd);display:flex;align-items:center;gap:9px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--pri);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+.fi{flex:1;overflow:hidden}
+.fn{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr{font-size:10px;color:var(--mu)}
+.lo{color:var(--mu);font-size:14px;cursor:pointer;transition:color .2s;text-decoration:none}
+.lo:hover{color:#e53e3e}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--wh);border-bottom:1px solid var(--bd);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.bc{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
+.bc a{color:var(--mu);text-decoration:none}.bc a:hover{color:var(--pri)}
+.bc .cur{color:var(--pri);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.srch-wrap{position:relative;display:flex;align-items:center}
+.srch{display:flex;align-items:center;gap:6px;background:#f4f6f9;border:1px solid var(--bd);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--mu)}
+.srch input{background:none;border:none;outline:none;font-size:12px;color:var(--tx);width:160px;font-family:inherit}
+.srch input::placeholder{color:var(--mu)}
+.search-dropdown{display:none;position:absolute;top:calc(100% + 6px);right:0;width:280px;background:var(--wh);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);z-index:1000;max-height:260px;overflow-y:auto}
+.sd-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0f3f7;font-size:13px;transition:background .12s}
+.sd-item:last-child{border-bottom:none}
+.sd-item:hover{background:#f0f8ff}
+.sd-item .sd-name{font-weight:600;color:var(--tx)}
+.sd-item .sd-addr{font-size:11px;color:var(--mu);margin-top:1px}
+.sd-empty{padding:16px;text-align:center;font-size:12px;color:var(--mu)}
+.tb-av{width:32px;height:32px;border-radius:50%;background:var(--pri);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+
+/* CONTENT */
+.content{flex:1;display:flex;gap:14px;padding:14px 20px 16px;overflow:hidden}
+.col-left{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.col-right{width:280px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+
+/* MAP CARD */
+.map-card{flex:1;background:var(--wh);border:1px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.mc-head{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mc-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
+.mc-title{font-size:15px;font-weight:700;margin-top:2px}
+.mc-btns{display:flex;gap:8px}
+.btn-nav{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:inherit;display:flex;align-items:center;gap:5px;transition:all .2s}
+.btn-nav.out{background:var(--wh);border:1.5px solid var(--bd);color:var(--tx)}
+.btn-nav.out:hover{border-color:var(--pri);color:var(--pri)}
+.btn-nav.sol{background:var(--pri);color:#fff}
+.btn-nav.sol:hover{background:var(--prd)}
+#map{flex:1;min-height:0}
+.map-legend{padding:8px 16px;border-top:1px solid var(--bd);display:flex;align-items:center;gap:18px;flex-shrink:0}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mu)}
+.leg-line{width:28px;height:3px;border-radius:2px}
+.leg-dash{width:28px;height:0;border-top:2px dashed #aaa}
+.leg-dot{width:11px;height:11px;border-radius:50%}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex-shrink:0}
+.sc{background:var(--wh);border:1px solid var(--bd);border-radius:10px;padding:12px 14px}
+.sc-lbl{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.sc-val{font-size:20px;font-weight:800;color:var(--tx)}
+.sc-unit{font-size:12px;font-weight:500;color:var(--mu)}
+.sc-ico{font-size:14px;margin-bottom:4px}
+
+/* RIGHT PANELS */
+.panel{background:var(--wh);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.pn-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu);margin-bottom:2px}
+.pn-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.pn-sub{font-size:11px;color:var(--mu);margin-bottom:12px}
+.route-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+.ri{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#f9fbfc;border:1px solid var(--bd)}
+.ri.depot{background:#fff5f5;border-color:#feb2b2}
+.ri-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+.ri-info{flex:1;min-width:0}
+.ri-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-addr{font-size:10px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-badge{font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;background:#fff5f5;color:#c53030;flex-shrink:0}
+
+/* STATE SPACE */
+.ss-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ss-cell{padding:10px 12px;border-radius:8px;border:1px solid var(--bd)}
+.ss-cell.blue{background:#ebf8ff;border-color:#bee3f8}
+.ss-cell.red{background:#fff5f5;border-color:#feb2b2}
+.ss-cell.green{background:#f0fff4;border-color:#9ae6b4}
+.ss-cell.gray{background:#f7fafc}
+.ss-lbl{font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mu);margin-bottom:2px}
+.ss-val{font-size:20px;font-weight:800}
+.ss-cell.blue .ss-val{color:#2b6cb0}
+.ss-cell.red .ss-val{color:#c53030}
+.ss-cell.green .ss-val{color:#276749}
+.ss-cell.gray .ss-val{color:var(--tx)}
+.badge-opt{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:#f0fff4;color:#276749;border:1px solid #9ae6b4}
+
+/* LOADING */
+.loading{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);border-radius:12px;padding:20px 30px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.1);z-index:999}
+.spin{width:32px;height:32px;border:3px solid var(--bd);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.empty-state{text-align:center;padding:30px 20px;color:var(--mu);font-size:13px}
+.empty-state i{font-size:32px;margin-bottom:10px;display:block;opacity:.4}
+</style>
+</head>
+<body>
+
+<script>
+var KOORDINAT_KANTOR = "{{ koordinat_kantor }}";
+var PELANGGAN_DB = {{ pelanggan_list | tojson }};
+var HASIL_DB = {{ hasil_rute | tojson if hasil_rute else 'null' }};
+</script>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="s-logo">
+    <div class="logo-ico"><i class="fas fa-wifi"></i></div>
+    <div><div class="logo-t">RouteWifi.</div><div class="logo-s">TSP Optimizer</div></div>
+  </div>
+  <nav class="s-nav">
+    <a href="/dashboard" class="ni"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/input_lokasi" class="ni"><i class="fas fa-map-marker-alt"></i> Input Lokasi</a>
+    <a href="/visualisasi_rute" class="ni active"><i class="fas fa-route"></i> Visualisasi Rute</a>
+    <a href="/rekap_tugas" class="ni"><i class="fas fa-clipboard-list"></i> Rekap Tugas</a>
+  </nav>
+  <div class="s-foot">
+    <div class="av" id="avText">AP</div>
+    <div class="fi">
+      <div class="fn" id="namaUser">{{ nama }}</div>
+      <div class="fr">Teknisi Lapangan</div>
+    </div>
+    <a href="/logout" class="lo" title="Logout"><i class="fas fa-arrow-right-from-bracket"></i></a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="bc">
+      <a href="/dashboard">HOME</a><span>›</span>
+      <span class="cur">Visualisasi Rute</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="srch-wrap">
+        <div class="srch"><i class="fas fa-search"></i> <input type="text" id="searchInput" placeholder="Cari pelanggan..." oninput="onSearch(this.value)" autocomplete="off"></div>
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+      <div class="tb-av" id="tbAv">AP</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- KIRI -->
+    <div class="col-left">
+      <!-- Map Card -->
+      <div class="map-card" style="position:relative">
+        <div class="mc-head">
+          <div>
+            <div class="mc-label">Hasil Optimasi</div>
+            <div class="mc-title">Rute Tercepat — Branch &amp; Bound</div>
+          </div>
+          <div class="mc-btns">
+            <a href="/rekap_tugas" class="btn-nav out" id="btnRekap" style="display:none;text-decoration:none"><i class="fas fa-clipboard-list"></i> Rekap Tugas</a>
+            <button class="btn-nav out" id="btnDownload" onclick="downloadGambar()" style="display:none"><i class="fas fa-image"></i> Download Gambar</button>
+            <button class="btn-nav out" onclick="exportRute()"><i class="fas fa-download"></i> Ekspor Data</button>
+            <button class="btn-nav sol" id="btnOptimasi" onclick="jalankanOptimasi()"><i class="fas fa-play"></i> Mulai Navigasi</button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend">
+          <div class="leg-item"><div class="leg-dash"></div> Semua Koneksi</div>
+          <div class="leg-item"><div class="leg-line" style="background:#16a34a"></div> Rute Optimal</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#e53e3e"></div> Kantor</div>
+          <div class="leg-item"><div class="leg-dot" style="background:#17a2b8"></div> Pelanggan</div>
+        </div>
+        <div class="loading" id="loadingBox">
+          <div class="spin"></div>
+          <div style="font-size:12px;font-weight:600;color:var(--mu)">Menghitung rute optimal...</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="sc">
+          <div class="sc-ico" style="color:var(--pri)"><i class="fas fa-road"></i></div>
+          <div class="sc-lbl">Total Jarak</div>
+          <div><span class="sc-val" id="statJarak">—</span> <span class="sc-unit">km</span></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ico" style="color:var(--org)"><i class="fas fa-clock"></i></div>
+          <div class="sc-lbl">Est. Waktu</div>
+          <div><span class="sc-val" id="statWaktu">—</span> <span class="sc-unit" id="statWaktuUnit"></span></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ico" style="color:var(--gr)"><i class="fas fa-percent"></i></div>
+          <div class="sc-lbl">Penghematan</div>
+          <div><span class="sc-val" id="statHemat">—</span> <span class="sc-unit">%</span></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ico" style="color:#805ad5"><i class="fas fa-bolt"></i></div>
+          <div class="sc-lbl">Kalkulasi</div>
+          <div><span class="sc-val" id="statElapsed">—</span> <span class="sc-unit">s</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KANAN -->
+    <div class="col-right">
+      <!-- Urutan Kunjungan -->
+      <div class="panel">
+        <div class="pn-label">Urutan Kunjungan Optimal</div>
+        <div class="pn-title">Rute Terpendek</div>
+        <div class="pn-sub">Mulai dari Kantor → kembali ke Kantor (TSP closed tour).</div>
+        <div class="route-list" id="routeList">
+          <div class="empty-state"><i class="fas fa-map-marked-alt"></i>Klik <b>Mulai Navigasi</b><br>untuk menghitung rute optimal.</div>
+        </div>
+      </div>
+
+      <!-- State Space -->
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div>
+            <div class="pn-label">State Space</div>
+            <div class="pn-title">Branch &amp; Bound</div>
+          </div>
+          <span class="badge-opt" id="badgeOpt" style="display:none">Optimal global</span>
+        </div>
+        <div class="ss-grid">
+          <div class="ss-cell blue">
+            <div class="ss-lbl">Nodes Dieksplorasi</div>
+            <div class="ss-val" id="ssExplored">—</div>
+          </div>
+          <div class="ss-cell red">
+            <div class="ss-lbl">Nodes Dipangkas</div>
+            <div class="ss-val" id="ssPruned">—</div>
+          </div>
+          <div class="ss-cell green">
+            <div class="ss-lbl">Bound Terbaik</div>
+            <div class="ss-val" id="ssBound" style="font-size:14px">—</div>
+          </div>
+          <div class="ss-cell gray">
+            <div class="ss-lbl">Kedalaman Pohon</div>
+            <div class="ss-val" id="ssDepth">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── Parse depot ──
+var depotLat = -6.9215, depotLng = 107.6089;
+if (KOORDINAT_KANTOR) {
+  var p = KOORDINAT_KANTOR.split(',');
+  if (p.length >= 2) { depotLat = parseFloat(p[0]); depotLng = parseFloat(p[1]); }
+}
+
+// ── Init map ──
+var map = L.map('map').setView([depotLat, depotLng], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© Leaflet | OpenStreetMap'
+}).addTo(map);
+
+// ── Layer groups ──
+var layerAll = L.layerGroup().addTo(map);   // semua koneksi (abu-abu tipis)
+var layerOpt = L.layerGroup().addTo(map);   // rute optimal (hijau tebal)
+var layerMark = L.layerGroup().addTo(map);  // marker
+
+// ── Icons ──
+function depotIcon() {
+  return L.divIcon({
+    className:'',
+    html:'<div style="width:34px;height:34px;background:#e53e3e;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.35)"><div style="transform:rotate(45deg);color:white;font-size:12px;font-weight:800;text-align:center;line-height:28px">S</div></div>',
+    iconSize:[34,34], iconAnchor:[17,34]
+  });
+}
+function custIcon(n, color) {
+  color = color || '#17a2b8';
+  return L.divIcon({
+    className:'',
+    html:'<div style="width:30px;height:30px;background:'+color+';border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:800">'+n+'</div>',
+    iconSize:[30,30], iconAnchor:[15,15]
+  });
+}
+
+// ── Render titik awal (sebelum optimasi) ──
+function renderInitialMarkers() {
+  layerMark.clearLayers();
+  L.marker([depotLat, depotLng], {icon: depotIcon()})
+    .bindPopup('<b>Kantor</b><br>' + depotLat.toFixed(5) + ', ' + depotLng.toFixed(5))
+    .addTo(layerMark);
+
+  PELANGGAN_DB.forEach(function(p, idx) {
+    var c = p.koordinat_pelanggan.split(',');
+    if (c.length >= 2) {
+      var lat = parseFloat(c[0]), lng = parseFloat(c[1]);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        L.marker([lat, lng], {icon: custIcon(idx+1)})
+          .bindPopup('<b>' + p.nama_pelanggan + '</b><br>' + (p.alamat_pelanggan || ''))
+          .addTo(layerMark);
+      }
+    }
+  });
+}
+renderInitialMarkers();
+
+// ── Jalankan Optimasi ──
+function jalankanOptimasi() {
+  if (PELANGGAN_DB.length < 1) {
+    alert('Tambahkan minimal 1 pelanggan di halaman Input Lokasi.');
+    return;
+  }
+  document.getElementById('loadingBox').style.display = 'block';
+  document.getElementById('btnOptimasi').disabled = true;
+
+  fetch('/api/optimasi', {method:'POST', headers:{'Content-Type':'application/json'}})
+    .then(function(r){ return r.json(); })
+    .then(function(data) {
+      document.getElementById('loadingBox').style.display = 'none';
+      document.getElementById('btnOptimasi').disabled = false;
+      if (data.error) { alert('Error: ' + data.error); return; }
+      renderHasil(data);
+      document.getElementById('btnRekap').style.display = 'flex';
+      document.getElementById('btnDownload').style.display = 'flex';
+    })
+    .catch(function(e) {
+      document.getElementById('loadingBox').style.display = 'none';
+      document.getElementById('btnOptimasi').disabled = false;
+      alert('Gagal menghubungi server: ' + e);
+    });
+}
+
+function renderHasil(data) {
+  // 1. Bersihkan layer
+  layerAll.clearLayers();
+  layerOpt.clearLayers();
+  layerMark.clearLayers();
+
+  // 2. Gambar SEMUA koneksi — garis abu-abu tipis putus-putus
+  data.all_connections.forEach(function(c) {
+    L.polyline(
+      [[c.from.lat, c.from.lng], [c.to.lat, c.to.lng]],
+      {color:'#adb5bd', weight:1.2, opacity:0.45, dashArray:'4,5'}
+    ).addTo(layerAll);
+  });
+
+  // 3. Gambar RUTE OPTIMAL — garis hijau tebal solid
+  data.optimal_segments.forEach(function(s) {
+    L.polyline(
+      [[s.from.lat, s.from.lng], [s.to.lat, s.to.lng]],
+      {color:'#16a34a', weight:4.5, opacity:0.9, lineJoin:'round', lineCap:'round'}
+    ).addTo(layerOpt);
+  });
+
+  // 4. Gambar ulang marker dengan urutan optimal
+  data.urutan.forEach(function(node, idx) {
+    if (idx === data.urutan.length - 1) return; // skip duplikat depot di akhir
+    if (node.is_depot) {
+      L.marker([node.lat, node.lng], {icon: depotIcon()})
+        .bindPopup('<b>Kantor</b>')
+        .addTo(layerMark);
+    } else {
+      L.marker([node.lat, node.lng], {icon: custIcon(idx, '#16a34a')})
+        .bindPopup('<b>' + node.nama + '</b><br>' + (node.alamat || ''))
+        .addTo(layerMark);
+    }
+  });
+
+  // 5. Fit bounds ke semua titik
+  var pts = data.urutan.map(function(n){ return [n.lat, n.lng]; });
+  if (pts.length > 1) map.fitBounds(pts, {padding:[30,30]});
+
+  // 6. Update statistik
+  document.getElementById('statJarak').textContent = data.total_jarak;
+  // Est. waktu: asumsikan 30 km/jam
+  var menitTotal = Math.round(data.total_jarak / 30 * 60);
+  var jam = Math.floor(menitTotal / 60), mnt = menitTotal % 60;
+  document.getElementById('statWaktu').textContent = jam > 0 ? jam + 'j ' + mnt : mnt;
+  document.getElementById('statWaktuUnit').textContent = jam > 0 ? '' : 'menit';
+  document.getElementById('statHemat').textContent = (data.penghematan > 0 ? '-' : '') + Math.abs(data.penghematan);
+  document.getElementById('statElapsed').textContent = data.elapsed_sec;
+
+  // 7. Update State Space
+  document.getElementById('ssExplored').textContent = data.nodes_explored;
+  document.getElementById('ssPruned').textContent   = data.nodes_pruned;
+  document.getElementById('ssBound').textContent    = data.total_jarak + ' km';
+  document.getElementById('ssDepth').textContent    = data.tree_depth + ' level';
+  document.getElementById('badgeOpt').style.display = 'inline';
+
+  // 8. Update daftar urutan kunjungan
+  var list = document.getElementById('routeList');
+  list.innerHTML = '';
+  data.urutan.forEach(function(node, idx) {
+    var div = document.createElement('div');
+    div.className = 'ri' + (node.is_depot ? ' depot' : '');
+    var color = node.is_depot ? '#e53e3e' : '#16a34a';
+    var label = node.is_depot ? 'S' : idx;
+    var badge = (node.is_depot && idx === 0) ? '<span class="ri-badge">TITIK AWAL &amp; AKHIR</span>' : '';
+    div.innerHTML =
+      '<div class="ri-num" style="background:'+color+'">'+label+'</div>' +
+      '<div class="ri-info"><div class="ri-name">'+node.nama+'</div><div class="ri-addr">'+(node.alamat||'')+'</div></div>' +
+      badge;
+    list.appendChild(div);
+  });
+}
+
+// ── Export data teks ──
+function exportRute() {
+  var txt = document.getElementById('routeList').innerText;
+  if (!txt || txt.includes('Mulai Navigasi')) { alert('Jalankan optimasi dulu.'); return; }
+  var blob = new Blob(['RUTE OPTIMAL — RouteWifi.\n\n' + txt], {type:'text/plain'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'rute_optimal.txt'; a.click();
+}
+
+// ── Download Gambar Peta ──
+function downloadGambar() {
+  var btn = document.getElementById('btnDownload');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+  map.invalidateSize();
+  setTimeout(function(){
+    html2canvas(document.getElementById('map'), {
+      useCORS: true,
+      allowTaint: true,
+      logging: false,
+      scale: 2
+    }).then(function(canvas){
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'rute_optimal_' + new Date().toISOString().slice(0,10) + '.png';
+      a.click();
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-image"></i> Download Gambar';
+    }).catch(function(e){
+      alert('Gagal capture peta: ' + e);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-image"></i> Download Gambar';
+    });
+  }, 300);
+}
+
+// ── Search Pelanggan ──
+var _allPelanggan = PELANGGAN_DB || [];
+function onSearch(q) {
+  var dd = document.getElementById('searchDropdown');
+  q = q.trim().toLowerCase();
+  if (!q) { dd.style.display = 'none'; return; }
+  var results = _allPelanggan.filter(function(p){
+    return p.nama_pelanggan.toLowerCase().includes(q) ||
+           (p.alamat_pelanggan && p.alamat_pelanggan.toLowerCase().includes(q));
+  });
+  dd.innerHTML = '';
+  if (results.length === 0) {
+    dd.innerHTML = '<div class="sd-empty">Pelanggan tidak ditemukan</div>';
+  } else {
+    results.slice(0, 8).forEach(function(p){
+      var c = p.koordinat_pelanggan.split(',');
+      var lat = parseFloat(c[0]), lng = parseFloat(c[1]);
+      var div = document.createElement('div');
+      div.className = 'sd-item';
+      div.innerHTML = '<div class="sd-name">' + p.nama_pelanggan + '</div><div class="sd-addr">' + (p.alamat_pelanggan || 'Koordinat: ' + p.koordinat_pelanggan) + '</div>';
+      div.onclick = function(){
+        if (!isNaN(lat) && !isNaN(lng)) {
+          map.setView([lat, lng], 16);
+          layerMark.eachLayer(function(lyr){
+            if (lyr.getLatLng && Math.abs(lyr.getLatLng().lat - lat) < 0.0001) lyr.openPopup();
+          });
+        }
+        dd.style.display = 'none';
+        document.getElementById('searchInput').value = p.nama_pelanggan;
+      };
+      dd.appendChild(div);
+    });
+  }
+  dd.style.display = 'block';
+}
+document.addEventListener('click', function(e){
+  if (!e.target.closest('.srch-wrap')) document.getElementById('searchDropdown').style.display = 'none';
+});
+
+// ── Render dari data DB (tanpa segmen optimal/koneksi lengkap — hanya urutan & stats) ──
+function renderFromDB(hasil) {
+  // Stats dari DB
+  document.getElementById('statJarak').textContent = hasil.total_jarak;
+  var menitTotal = Math.round(hasil.total_jarak / 30 * 60);
+  var jam = Math.floor(menitTotal / 60), mnt = menitTotal % 60;
+  document.getElementById('statWaktu').textContent = jam > 0 ? jam + 'j ' + mnt : mnt;
+  document.getElementById('statWaktuUnit').textContent = jam > 0 ? '' : 'menit';
+  document.getElementById('statElapsed').textContent = '—';
+  document.getElementById('statHemat').textContent = '—';
+
+  // State Space
+  document.getElementById('ssExplored').textContent = hasil.jumlah_node_eksplorasi;
+  document.getElementById('ssPruned').textContent   = '—';
+  document.getElementById('ssBound').textContent    = hasil.total_jarak + ' km';
+  document.getElementById('ssDepth').textContent    = (hasil.urutan_kunjungan.length - 1) + ' level';
+  document.getElementById('badgeOpt').style.display = 'inline';
+
+  // Urutan kunjungan
+  var list = document.getElementById('routeList');
+  list.innerHTML = '';
+  hasil.urutan_kunjungan.forEach(function(node, idx) {
+    var div = document.createElement('div');
+    div.className = 'ri' + (node.is_depot ? ' depot' : '');
+    var color = node.is_depot ? '#e53e3e' : '#16a34a';
+    var label = node.is_depot ? 'S' : idx;
+    var badge = (node.is_depot && idx === 0) ? '<span class="ri-badge">TITIK AWAL &amp; AKHIR</span>' : '';
+    div.innerHTML =
+      '<div class="ri-num" style="background:'+color+'">'+label+'</div>' +
+      '<div class="ri-info"><div class="ri-name">'+node.nama+'</div><div class="ri-addr">'+(node.alamat||'')+'</div></div>' +
+      badge;
+    list.appendChild(div);
+  });
+
+  // Gambar rute di peta berdasarkan urutan_kunjungan dari DB
+  layerAll.clearLayers();
+  layerOpt.clearLayers();
+  layerMark.clearLayers();
+  var nodes = hasil.urutan_kunjungan;
+  // Semua koneksi abu-abu
+  for (var i = 0; i < nodes.length - 1; i++) {
+    for (var j = i + 1; j < nodes.length - 1; j++) {
+      L.polyline([[nodes[i].lat, nodes[i].lng],[nodes[j].lat, nodes[j].lng]],
+        {color:'#adb5bd', weight:1.2, opacity:0.4, dashArray:'4,5'}).addTo(layerAll);
+    }
+  }
+  // Rute optimal hijau tebal
+  for (var k = 0; k < nodes.length - 1; k++) {
+    L.polyline([[nodes[k].lat, nodes[k].lng],[nodes[k+1].lat, nodes[k+1].lng]],
+      {color:'#16a34a', weight:4.5, opacity:0.9, lineJoin:'round', lineCap:'round'}).addTo(layerOpt);
+  }
+  // Marker
+  nodes.forEach(function(node, idx) {
+    if (idx === nodes.length - 1) return;
+    if (node.is_depot) {
+      L.marker([node.lat, node.lng], {icon: depotIcon()})
+        .bindPopup('<b>Kantor</b>').addTo(layerMark);
+    } else {
+      L.marker([node.lat, node.lng], {icon: custIcon(idx, '#16a34a')})
+        .bindPopup('<b>'+node.nama+'</b><br>'+(node.alamat||'')).addTo(layerMark);
+    }
+  });
+  var pts = nodes.slice(0, nodes.length-1).map(function(n){ return [n.lat, n.lng]; });
+  if (pts.length > 1) map.fitBounds(pts, {padding:[30,30]});
+}
+
+// ── Avatar ──
+var nama = document.getElementById('namaUser').textContent.trim();
+if (nama) {
+  var ini = nama.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+  document.getElementById('avText').textContent = ini;
+  document.getElementById('tbAv').textContent   = ini;
+}
+
+// ── Auto-load dari DB jika ada hasil tersimpan ──
+if (HASIL_DB) {
+  window.addEventListener('load', function() {
+    renderFromDB(HASIL_DB);
+    document.getElementById('btnRekap').style.display = 'flex';
+    document.getElementById('btnDownload').style.display = 'flex';
+  });
+}
+</script>
+</body>
+</html>
